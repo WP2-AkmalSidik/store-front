@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { HookSvg } from "@/components/shared/hook-svg";
 import { StorefrontHeader } from "@/components/shared/storefront-header";
@@ -12,12 +11,7 @@ const FREE_SHIPPING_THRESHOLD = 250;
 const SHIPPING_FEE = 15;
 const emptySubscribe = () => () => {};
 
-type PaymentMethod = "card" | "va" | "qris";
-
 export function BagPageView() {
-  const searchParams = useSearchParams();
-  const initialCheckout = searchParams.get("checkout") === "1";
-
   const items = useCartStore((s) => s.items);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
@@ -32,13 +26,6 @@ export function BagPageView() {
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoFeedback, setPromoFeedback] = useState<string | null>(null);
-  const [checkoutOpen, setCheckoutOpen] = useState(initialCheckout);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
-
-  const [customerName, setCustomerName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [shippingAddress, setShippingAddress] = useState("");
-  const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
   const safeItems = mounted ? items : [];
   const totalQty = safeItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -66,26 +53,20 @@ export function BagPageView() {
       setAppliedPromo("MALEGA10");
       setPromoFeedback("10% privilege discount applied.");
     } else {
+      setAppliedPromo(null);
       setPromoFeedback("Invalid code. Try MALEGA10 for 10% off.");
     }
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customerName.trim() || !customerEmail.trim() || !shippingAddress.trim()) {
-      return;
-    }
-    const generatedId = `MLG-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderNumber(generatedId);
-    clearCart();
-  };
+  const checkoutHref = appliedPromo
+    ? `/checkout?promo=${encodeURIComponent(appliedPromo)}`
+    : "/checkout";
 
   return (
     <div className="flex min-h-screen w-full flex-col">
       <StorefrontHeader showCategories={false} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-6 md:px-8 lg:pb-14">
-        {/* Back Breadcrumb */}
         <div className="mb-6 flex items-center justify-between border-b border-dashed border-ink/15 pb-4">
           <Link
             href="/"
@@ -95,39 +76,11 @@ export function BagPageView() {
             <span>Back to The Rail</span>
           </Link>
           <span className="font-mono text-[11px] uppercase tracking-widest text-gold-deep">
-            Bag &amp; Checkout
+            Shopping Bag
           </span>
         </div>
 
-        {/* Order Confirmed State */}
-        {orderNumber ? (
-          <section className="mx-auto max-w-lg rounded-3xl border border-gold-deep/35 bg-wall-highlight/90 p-8 text-center shadow-lg">
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold/25 ring-1 ring-gold-deep/40">
-              <HookSvg width={28} height={35} />
-            </div>
-            <p className="font-mono text-xs uppercase tracking-widest text-gold-deep">
-              Order Confirmed
-            </p>
-            <h1 className="mt-2 font-serif text-4xl text-ink">
-              Thank you, {customerName}
-            </h1>
-            <p className="mt-2 font-mono text-sm text-ink">
-              Reference: <b>{orderNumber}</b>
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              A confirmation and tracking summary has been prepared for{" "}
-              <span className="text-ink">{customerEmail}</span>. Your pieces
-              will be steamed, tagged, and dispatched to {shippingAddress}.
-            </p>
-            <Link
-              href="/"
-              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-ink px-7 text-sm font-semibold text-gold-light transition-opacity hover:opacity-90"
-            >
-              Return to The Rail
-            </Link>
-          </section>
-        ) : safeItems.length === 0 ? (
-          /* Empty Bag State */
+        {safeItems.length === 0 ? (
           <section className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-3xl border border-gold-deep/25 bg-wall-highlight/80 px-6 py-14 text-center">
             <HookSvg width={40} height={50} />
             <p className="font-mono text-xs uppercase tracking-widest text-gold-deep">
@@ -148,9 +101,7 @@ export function BagPageView() {
             </Link>
           </section>
         ) : (
-          /* Active Bag: Desktop 2-Col / Mobile 1-Col */
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.35fr_0.85fr] lg:items-start lg:gap-10">
-            {/* Left Column: Items List */}
             <section aria-label="Bag items">
               <div className="mb-5 flex items-baseline justify-between">
                 <div>
@@ -171,12 +122,11 @@ export function BagPageView() {
                 </button>
               </div>
 
-              {/* Complimentary shipping banner */}
               <div className="mb-5 rounded-2xl border border-gold-deep/30 bg-wall-highlight/80 px-4 py-3">
                 <div className="flex items-center justify-between gap-2 font-mono text-xs">
                   <span className="text-muted">
                     {remainingForFreeShipping === 0
-                      ? "Complimentary express shipping unlocked"
+                      ? "Complimentary regular shipping unlocked"
                       : `Add $${remainingForFreeShipping} more for complimentary shipping`}
                   </span>
                   <span className="font-semibold text-gold-deep">
@@ -296,7 +246,6 @@ export function BagPageView() {
               </ul>
             </section>
 
-            {/* Right Column: Sticky Order Summary & Express Checkout */}
             <aside className="lg:sticky lg:top-24">
               <div className="rounded-3xl border border-gold-deep/35 bg-wall-highlight/90 p-6 shadow-md">
                 <div className="flex items-center justify-between border-b border-dashed border-ink/15 pb-3">
@@ -306,7 +255,6 @@ export function BagPageView() {
                   <span className="h-2.5 w-2.5 rounded-full bg-gold" />
                 </div>
 
-                {/* Promo Code */}
                 <form onSubmit={handleApplyPromo} className="mt-4">
                   <label
                     htmlFor="mlg-promo"
@@ -337,7 +285,6 @@ export function BagPageView() {
                   )}
                 </form>
 
-                {/* Price Breakdown */}
                 <dl className="mt-5 space-y-2.5 border-t border-dashed border-ink/15 pt-4 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted">Subtotal</dt>
@@ -352,9 +299,9 @@ export function BagPageView() {
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <dt className="text-muted">Express Shipping</dt>
+                    <dt className="text-muted">Estimated Shipping</dt>
                     <dd className="font-mono font-medium text-ink">
-                      {shipping === 0 ? "Complimentary" : `$${shipping}`}
+                      {shipping === 0 ? "Complimentary" : `From $${shipping}`}
                     </dd>
                   </div>
                   <div className="flex justify-between border-t border-dashed border-ink/15 pt-3 text-base font-semibold text-ink">
@@ -363,118 +310,34 @@ export function BagPageView() {
                   </div>
                 </dl>
 
-                {!checkoutOpen ? (
-                  <button
-                    type="button"
-                    onClick={() => setCheckoutOpen(true)}
-                    className="mt-6 flex h-14 w-full items-center justify-between rounded-full bg-ink pl-6 pr-2.5 text-sm font-semibold text-wall transition-opacity hover:opacity-90"
-                  >
-                    <span>Proceed to Checkout</span>
-                    <span className="flex h-9 items-center gap-2 rounded-full bg-gold px-4 font-mono text-xs font-semibold text-ink">
-                      <span>${total}</span>
-                      <span>&rarr;</span>
-                    </span>
-                  </button>
-                ) : (
-                  <form
-                    onSubmit={handlePlaceOrder}
-                    className="mt-6 space-y-3 border-t border-dashed border-ink/15 pt-5"
-                  >
-                    <p className="font-mono text-[11px] uppercase tracking-widest text-gold-deep">
-                      Express Checkout
-                    </p>
-
-                    <input
-                      type="text"
-                      required
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Full name"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
-                    />
-                    <input
-                      type="email"
-                      required
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder="Email address"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
-                    />
-                    <textarea
-                      required
-                      rows={2}
-                      value={shippingAddress}
-                      onChange={(e) => setShippingAddress(e.target.value)}
-                      placeholder="Shipping address & city"
-                      className="w-full rounded-xl border border-ink/15 bg-wall px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
-                    />
-
-                    <div>
-                      <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-muted">
-                        Payment Method
-                      </span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {(
-                          [
-                            { id: "card", label: "Card" },
-                            { id: "va", label: "Bank VA" },
-                            { id: "qris", label: "QRIS" },
-                          ] as const
-                        ).map((m) => (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() => setPaymentMethod(m.id)}
-                            className={`h-9 rounded-lg border font-mono text-xs font-medium transition-colors ${
-                              paymentMethod === m.id
-                                ? "border-gold-deep bg-gold text-ink"
-                                : "border-ink/15 bg-wall text-muted hover:text-ink"
-                            }`}
-                          >
-                            {m.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="mt-2 flex h-14 w-full items-center justify-between rounded-full bg-ink pl-6 pr-2.5 text-sm font-semibold text-wall transition-opacity hover:opacity-90"
-                    >
-                      <span>Place Order</span>
-                      <span className="flex h-9 items-center gap-2 rounded-full bg-gold px-4 font-mono text-xs font-semibold text-ink">
-                        <span>${total}</span>
-                        <span>&rarr;</span>
-                      </span>
-                    </button>
-                  </form>
-                )}
+                <Link
+                  href={checkoutHref}
+                  className="mt-6 flex h-14 w-full items-center justify-between rounded-full bg-ink pl-6 pr-2.5 text-sm font-semibold text-wall transition-opacity hover:opacity-90"
+                >
+                  <span>Lanjut ke Checkout</span>
+                  <span className="flex h-9 items-center gap-2 rounded-full bg-gold px-4 font-mono text-xs font-semibold text-ink">
+                    <span>${total}</span>
+                    <span>&rarr;</span>
+                  </span>
+                </Link>
               </div>
             </aside>
           </div>
         )}
       </main>
 
-      {/* Mobile Sticky Checkout Bar */}
-      {mounted && safeItems.length > 0 && !orderNumber && !checkoutOpen && (
+      {mounted && safeItems.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gold-deep/30 bg-wall-highlight/95 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
-          <button
-            type="button"
-            onClick={() => {
-              setCheckoutOpen(true);
-              window.scrollTo({
-                top: document.body.scrollHeight,
-                behavior: "smooth",
-              });
-            }}
+          <Link
+            href={checkoutHref}
             className="flex h-13 w-full items-center justify-between rounded-full bg-ink pl-6 pr-2 text-sm font-semibold text-wall"
           >
-            <span>Checkout ({totalQty})</span>
+            <span>Lanjut ke Checkout ({totalQty})</span>
             <span className="flex h-9 items-center gap-2 rounded-full bg-gold px-4 font-mono text-xs font-semibold text-ink">
               <span>${total}</span>
               <span>&rarr;</span>
             </span>
-          </button>
+          </Link>
         </div>
       )}
     </div>

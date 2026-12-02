@@ -279,7 +279,7 @@ export function CartDrawer() {
                 View Bag
               </Link>
               <Link
-                href="/bag?checkout=1"
+                href="/checkout"
                 onClick={closeDrawer}
                 className="flex h-12 items-center justify-between rounded-full bg-ink pl-5 pr-2 text-sm font-semibold text-wall transition-opacity hover:opacity-90"
               >

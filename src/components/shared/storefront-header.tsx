@@ -63,7 +63,13 @@ export function StorefrontHeader({
             </span>
           </Link>
 
-          <div className="flex items-center gap-2.5 md:order-3">
+          <div className="flex items-center gap-2 md:order-3">
+            <Link
+              href="/orders"
+              className="rounded-full px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-wall/75 transition-colors hover:text-gold-light sm:px-3 sm:text-xs"
+            >
+              Lacak
+            </Link>
             <Link
               href="/bag"
               className="hidden rounded-full px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-wall/70 transition-colors hover:text-gold-light sm:inline-flex"
