@@ -77,32 +77,56 @@ export default function OrdersIndexPage() {
           </span>
         </div>
 
-        <section className="mb-8 rounded-3xl border border-gold-deep/35 bg-wall-highlight/90 p-6 sm:p-8">
+        <section className="mb-8 rounded-3xl border border-gold-deep/35 bg-wall-highlight/90 p-5 sm:p-8">
           <p className="font-mono text-xs uppercase tracking-widest text-gold-deep">
             Malega Logistics Tracker
           </p>
-          <h1 className="mt-1 font-serif text-4xl tracking-tight text-ink">
+          <h1 className="mt-1 font-serif text-3xl tracking-tight text-ink sm:text-4xl">
             Lacak Tahapan Pengiriman
           </h1>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-sm leading-relaxed text-muted">
             Masukkan nomor pesanan (<code className="font-mono text-ink">MLG-xxxxxx</code>)
             atau nomor resi kurir untuk melihat progres pengemasan dan pengiriman.
           </p>
 
           <form
             onSubmit={handleLookup}
-            className="mt-5 flex flex-col gap-2.5 sm:flex-row"
+            className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
-            <input
-              type="text"
-              value={lookupInput}
-              onChange={(e) => setLookupInput(e.target.value)}
-              placeholder="Contoh: MLG-260801 atau SCP-MLG-8841209"
-              className="h-12 flex-1 rounded-full border border-ink/15 bg-wall px-5 font-mono text-sm uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-gold-deep focus:outline-none"
-            />
+            <div className="relative w-full sm:flex-1">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                />
+                <path
+                  d="M16.5 16.5L21 21"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <input
+                type="text"
+                value={lookupInput}
+                onChange={(e) => setLookupInput(e.target.value)}
+                placeholder="Contoh: MLG-260801"
+                className="h-12 w-full rounded-2xl border border-ink/15 bg-wall pl-11 pr-4 font-mono text-base uppercase text-ink placeholder:normal-case placeholder:text-muted transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:rounded-full sm:text-sm"
+              />
+            </div>
             <button
               type="submit"
-              className="h-12 rounded-full bg-ink px-7 text-sm font-semibold text-gold-light transition-opacity hover:opacity-90"
+              className="h-12 w-full shrink-0 rounded-2xl bg-ink px-7 text-sm font-semibold text-gold-light transition-opacity hover:opacity-90 sm:w-auto sm:rounded-full"
             >
               Lacak Resi
             </button>

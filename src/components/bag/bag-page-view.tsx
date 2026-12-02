@@ -269,11 +269,11 @@ export function BagPageView() {
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
                       placeholder="Try MALEGA10"
-                      className="h-10 min-w-0 flex-1 rounded-full border border-ink/15 bg-wall px-4 font-mono text-xs uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className="h-12 min-w-0 flex-1 rounded-2xl border border-ink/15 bg-wall px-4 font-mono text-base uppercase text-ink placeholder:normal-case placeholder:text-muted transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:h-10 sm:rounded-full sm:text-xs"
                     />
                     <button
                       type="submit"
-                      className="h-10 rounded-full border border-gold-deep/45 bg-gold-soft px-4 font-mono text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-gold"
+                      className="h-12 shrink-0 rounded-2xl border border-gold-deep/45 bg-gold-soft px-5 font-mono text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-gold sm:h-10 sm:rounded-full sm:px-4"
                     >
                       Apply
                     </button>

@@ -37,6 +37,15 @@ const ADDRESS_LABELS: AddressLabel[] = [
   "Lainnya",
 ];
 
+const FIELD_CLASS =
+  "h-12 w-full rounded-2xl border border-ink/15 bg-wall px-4 text-base text-ink placeholder:text-muted transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:h-11 sm:rounded-xl sm:px-3.5 sm:text-sm";
+
+const MONO_FIELD_CLASS =
+  "h-12 w-full rounded-2xl border border-ink/15 bg-wall px-4 font-mono text-base text-ink placeholder:text-muted transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:h-11 sm:rounded-xl sm:px-3.5 sm:text-sm";
+
+const SELECT_CLASS =
+  "h-12 w-full rounded-2xl border border-ink/15 bg-wall px-3.5 text-base text-ink transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:h-11 sm:rounded-xl sm:px-3 sm:text-sm";
+
 export function CheckoutView() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -324,7 +333,7 @@ export function CheckoutView() {
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
                       placeholder="Contoh: Raka Pratama"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={FIELD_CLASS}
                     />
                   </div>
 
@@ -342,7 +351,7 @@ export function CheckoutView() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="081234567890"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 font-mono text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={MONO_FIELD_CLASS}
                     />
                     <p className="mt-1 text-[11px] text-muted">
                       Untuk koordinasi kurir &amp; notifikasi resi.
@@ -363,7 +372,7 @@ export function CheckoutView() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="nama@email.com"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={FIELD_CLASS}
                     />
                   </div>
                 </div>
@@ -371,17 +380,17 @@ export function CheckoutView() {
 
               {/* 2. Alamat Pengiriman Lengkap */}
               <section className="rounded-3xl border border-[#dcd6cb] bg-wall-highlight/85 p-5 sm:p-6">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink/15 pb-3">
+                <div className="mb-4 flex flex-col gap-3 border-b border-dashed border-ink/15 pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="font-mono text-xs uppercase tracking-widest text-gold-deep">
                     02 · Alamat Pengiriman Indonesia
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
                     {ADDRESS_LABELS.map((lbl) => (
                       <button
                         key={lbl}
                         type="button"
                         onClick={() => setAddressLabel(lbl)}
-                        className={`rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
+                        className={`h-9 rounded-full px-2 font-mono text-[11px] transition-colors sm:h-auto sm:px-3 sm:py-1 ${
                           addressLabel === lbl
                             ? "bg-gold text-ink font-semibold"
                             : "border border-ink/15 bg-wall text-muted hover:text-ink"
@@ -405,7 +414,7 @@ export function CheckoutView() {
                       id="province"
                       value={province}
                       onChange={(e) => handleProvinceChange(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3 text-sm text-ink focus:border-gold-deep focus:outline-none"
+                      className={SELECT_CLASS}
                     >
                       {INDONESIA_PROVINCES.map((p) => (
                         <option key={p.name} value={p.name}>
@@ -426,7 +435,7 @@ export function CheckoutView() {
                       id="city"
                       value={city}
                       onChange={(e) => handleCityChange(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3 text-sm text-ink focus:border-gold-deep focus:outline-none"
+                      className={SELECT_CLASS}
                     >
                       {currentProvinceObj.cities.map((c) => (
                         <option key={c} value={c}>
@@ -450,7 +459,7 @@ export function CheckoutView() {
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
                       placeholder="Contoh: Kebayoran Baru"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={FIELD_CLASS}
                     />
                   </div>
 
@@ -468,7 +477,7 @@ export function CheckoutView() {
                       value={subDistrict}
                       onChange={(e) => setSubDistrict(e.target.value)}
                       placeholder="Contoh: Senopati"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={FIELD_CLASS}
                     />
                   </div>
 
@@ -482,11 +491,11 @@ export function CheckoutView() {
                     <textarea
                       id="streetAddress"
                       required
-                      rows={2}
+                      rows={3}
                       value={streetAddress}
                       onChange={(e) => setStreetAddress(e.target.value)}
                       placeholder="Contoh: Jl. Senopati Raya No. 48, RT 04/RW 02"
-                      className="w-full rounded-xl border border-ink/15 bg-wall px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className="w-full rounded-2xl border border-ink/15 bg-wall px-4 py-3 text-base text-ink placeholder:text-muted transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:rounded-xl sm:px-3.5 sm:py-2.5 sm:text-sm"
                     />
                   </div>
 
@@ -508,7 +517,7 @@ export function CheckoutView() {
                         setPostalCode(e.target.value.replace(/\D/g, ""))
                       }
                       placeholder="12190"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 font-mono text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={MONO_FIELD_CLASS}
                     />
                   </div>
 
@@ -525,7 +534,7 @@ export function CheckoutView() {
                       value={courierNote}
                       onChange={(e) => setCourierNote(e.target.value)}
                       placeholder="Contoh: Pagar hitam, titip ke satpam"
-                      className="h-11 w-full rounded-xl border border-ink/15 bg-wall px-3.5 text-sm text-ink placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                      className={FIELD_CLASS}
                     />
                   </div>
                 </div>
@@ -625,13 +634,13 @@ export function CheckoutView() {
                   </span>
                 </div>
 
-                <div className="mb-4 flex flex-wrap gap-2">
+                <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                   {PAYMENT_CHANNELS.map((group) => (
                     <button
                       key={group.category}
                       type="button"
                       onClick={() => handleCategoryChange(group.category)}
-                      className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors ${
+                      className={`min-h-10 rounded-xl px-3 py-2 font-mono text-xs transition-colors sm:min-h-0 sm:rounded-full sm:px-3.5 sm:py-1.5 ${
                         paymentCategory === group.category
                           ? "bg-ink text-gold-light font-semibold"
                           : "border border-ink/15 bg-wall text-muted hover:text-ink"
@@ -731,12 +740,12 @@ export function CheckoutView() {
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
                     placeholder="Kode promo (MALEGA10)"
-                    className="h-10 min-w-0 flex-1 rounded-full border border-ink/15 bg-wall px-3.5 font-mono text-xs uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-gold-deep focus:outline-none"
+                    className="h-12 min-w-0 flex-1 rounded-2xl border border-ink/15 bg-wall px-4 font-mono text-base uppercase text-ink placeholder:normal-case placeholder:text-muted transition-all focus:border-gold-deep focus:outline-none focus:ring-2 focus:ring-gold/25 sm:h-10 sm:rounded-full sm:px-3.5 sm:text-xs"
                   />
                   <button
                     type="button"
                     onClick={handleApplyPromo}
-                    className="h-10 rounded-full border border-gold-deep/45 bg-gold-soft px-4 font-mono text-xs font-semibold uppercase text-ink hover:bg-gold"
+                    className="h-12 shrink-0 rounded-2xl border border-gold-deep/45 bg-gold-soft px-5 font-mono text-xs font-semibold uppercase text-ink hover:bg-gold sm:h-10 sm:rounded-full sm:px-4"
                   >
                     Pakai
                   </button>
