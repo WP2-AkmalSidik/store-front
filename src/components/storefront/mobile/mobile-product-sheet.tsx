@@ -39,6 +39,12 @@ export function MobileProductSheet({
   );
   const [dragging, setDragging] = useState(false);
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const isClosingRef = useRef(false);
   const backdropRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -54,25 +60,28 @@ export function MobileProductSheet({
   const closingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const triggerClose = useCallback(() => {
-    if (phase === "closing") return;
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
     setDragging(false);
     if (sheetRef.current) sheetRef.current.style.transform = "";
     if (backdropRef.current) backdropRef.current.style.opacity = "";
     setPhase("closing");
     closingTimerRef.current = setTimeout(() => {
-      onClose();
+      onCloseRef.current();
     }, 310);
-  }, [onClose, phase]);
+  }, []);
 
-  // Enter transition on next frame + lock body scroll + Escape key
+  // Enter transition, body scroll lock, Escape listener, and unmount cleanup
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        setPhase("open");
-        closeBtnRef.current?.focus({ preventScroll: true });
+        if (!isClosingRef.current) {
+          setPhase("open");
+          closeBtnRef.current?.focus({ preventScroll: true });
+        }
       });
     });
 
@@ -105,31 +114,31 @@ export function MobileProductSheet({
     }
   };
 
-  const handleSheetTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (phase !== "open") return;
-    const y = e.touches[0]?.clientY;
-    if (y === undefined) return;
+  const handleSheetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isClosingRef.current || phase !== "open") return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     setDragging(true);
     dragYRef.current = {
-      startY: y,
+      startY: e.clientY,
       currentDy: 0,
-      lastY: y,
+      lastY: e.clientY,
       lastTime: performance.now(),
       vy: 0,
     };
   };
 
-  const handleSheetTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleSheetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragYRef.current;
     if (!drag || !sheetRef.current || !backdropRef.current) return;
-    const y = e.touches[0]?.clientY;
-    if (y === undefined) return;
 
-    const dy = Math.max(0, y - drag.startY);
+    const dy = Math.max(0, e.clientY - drag.startY);
     const now = performance.now();
     const dt = Math.max(8, now - drag.lastTime);
-    drag.vy = (y - drag.lastY) / dt;
-    drag.lastY = y;
+    drag.vy = (e.clientY - drag.lastY) / dt;
+    drag.lastY = e.clientY;
     drag.lastTime = now;
     drag.currentDy = dy;
 
@@ -138,7 +147,7 @@ export function MobileProductSheet({
     backdropRef.current.style.opacity = String(1 - progress * 0.75);
   };
 
-  const handleSheetTouchEnd = () => {
+  const handleSheetPointerUp = () => {
     const drag = dragYRef.current;
     dragYRef.current = null;
     setDragging(false);
@@ -173,10 +182,10 @@ export function MobileProductSheet({
       <div ref={sheetRef} className="mlg-m-sheet">
         <div
           className="mlg-m-sheet-top"
-          onTouchStart={handleSheetTouchStart}
-          onTouchMove={handleSheetTouchMove}
-          onTouchEnd={handleSheetTouchEnd}
-          onTouchCancel={handleSheetTouchEnd}
+          onPointerDown={handleSheetPointerDown}
+          onPointerMove={handleSheetPointerMove}
+          onPointerUp={handleSheetPointerUp}
+          onPointerCancel={handleSheetPointerUp}
         >
           <span className="mlg-m-handle" aria-hidden="true" />
 

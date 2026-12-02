@@ -75,43 +75,44 @@ export function CartDrawer() {
 
       {/* Drawer Panel: Bottom sheet on mobile, right slide-over on desktop */}
       <aside
-        className={`absolute bottom-0 left-0 right-0 flex max-h-[88dvh] flex-col rounded-t-3xl border-t border-gold-deep/40 bg-wall shadow-2xl transition-transform duration-350 ease-(--ease-rail) md:bottom-0 md:left-auto md:top-0 md:max-h-none md:w-full md:max-w-[440px] md:rounded-l-3xl md:rounded-tr-none md:border-l md:border-t-0 ${
+        className={`absolute bottom-0 left-0 right-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl border-t border-gold/40 bg-wall shadow-2xl transition-transform duration-350 ease-(--ease-rail) md:bottom-0 md:left-auto md:top-0 md:max-h-none md:w-full md:max-w-[440px] md:rounded-l-3xl md:rounded-tr-none md:border-l md:border-t-0 ${
           isOpen
             ? "translate-y-0 md:translate-x-0"
             : "translate-y-full md:translate-x-full md:translate-y-0"
         }`}
       >
-        {/* Mobile grab handle */}
-        <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
-          <span className="h-1 w-11 rounded-full bg-gold-deep/45" />
-        </div>
-
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-dashed border-ink/15 px-5 py-4 md:px-6">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-gold-deep">
-              Malega Store
-            </p>
-            <h2 className="font-serif text-2xl leading-tight text-ink">
-              Your Bag ({totalQty})
-            </h2>
+        <div className="border-b border-gold/25 bg-ink px-5 pb-4 pt-2.5 text-wall md:px-6 md:pt-4">
+          {/* Mobile grab handle */}
+          <div className="mb-2 flex justify-center md:hidden" aria-hidden="true">
+            <span className="h-1 w-11 rounded-full bg-gold/60" />
           </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-gold">
+                Malega Apparel
+              </p>
+              <h2 className="font-serif text-2xl leading-tight text-wall">
+                Your Bag ({totalQty})
+              </h2>
+            </div>
 
-          <button
-            type="button"
-            onClick={closeDrawer}
-            aria-label="Close bag"
-            className="grid h-10 w-10 place-items-center rounded-full border border-gold-deep/35 bg-wall-highlight/80 text-ink transition-transform hover:rotate-90 hover:bg-white"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path
-                d="M6 6l12 12M18 6L6 18"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
+            <button
+              type="button"
+              onClick={closeDrawer}
+              aria-label="Close bag"
+              className="grid h-10 w-10 place-items-center rounded-full border border-gold/40 bg-white/10 text-wall transition-transform hover:rotate-90 hover:bg-gold hover:text-ink"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
 
         {/* Complimentary Shipping Progress Bar */}

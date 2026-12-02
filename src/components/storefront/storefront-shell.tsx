@@ -91,8 +91,8 @@ export function StorefrontShell() {
           )}
       </main>
 
-      <footer className="mx-auto w-full max-w-6xl border-t border-gold-deep/20 px-4 py-4 text-center font-mono text-xs text-muted md:px-8">
-        © 2026 Malega Store · All rights reserved
+      <footer className="w-full border-t border-gold/25 bg-ink px-4 py-4 text-center font-mono text-xs tracking-wider text-wall/65 md:px-8">
+        © 2026 <span className="text-gold">Malega Apparel</span> · All rights reserved
       </footer>
     </div>
   );
