@@ -12,6 +12,8 @@ interface MobileProductSheetProps {
   product: Product;
   activeIndex: number;
   totalCount: number;
+  selectedColorId?: string;
+  onColorChange?: (colorId: string) => void;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -21,18 +23,25 @@ export function MobileProductSheet({
   product,
   activeIndex,
   totalCount,
+  selectedColorId,
+  onColorChange,
   onClose,
   onPrev,
   onNext,
 }: MobileProductSheetProps) {
   const {
+    activeColor,
+    selectColor,
     selectedSize,
     selectSize,
     view,
     setView,
     addFeedback,
     addToBag,
-  } = useProductSelection(product);
+  } = useProductSelection(product, {
+    colorId: selectedColorId,
+    onColorChange,
+  });
 
   const [phase, setPhase] = useState<"entering" | "open" | "closing">(
     "entering",
@@ -249,20 +258,20 @@ export function MobileProductSheet({
             >
               <div className="mlg-m-flip-face">
                 <Image
-                  src={product.images.front.url}
-                  alt={product.name}
-                  width={product.images.front.width}
-                  height={product.images.front.height}
+                  src={activeColor?.images.front.url ?? product.images.front.url}
+                  alt={`${product.name} in ${activeColor?.colorName ?? product.colorName}`}
+                  width={activeColor?.images.front.width ?? product.images.front.width}
+                  height={activeColor?.images.front.height ?? product.images.front.height}
                   sizes="220px"
                   priority
                 />
               </div>
               <div className="mlg-m-flip-face mlg-m-flip-face-back">
                 <Image
-                  src={product.images.back.url}
+                  src={activeColor?.images.back.url ?? product.images.back.url}
                   alt={`${product.name} back view`}
-                  width={product.images.back.width}
-                  height={product.images.back.height}
+                  width={activeColor?.images.back.width ?? product.images.back.width}
+                  height={activeColor?.images.back.height ?? product.images.back.height}
                   sizes="220px"
                 />
               </div>
@@ -279,8 +288,8 @@ export function MobileProductSheet({
                 No. <b>{pad(product.indexNumber)}</b> / {pad(totalCount)}
               </span>
               <span>
-                {product.variants.filter((v) => v.isAvailable).length}/
-                {product.variants.length} sizes available
+                {(activeColor?.variants ?? product.variants).filter((v) => v.isAvailable).length}/
+                {(activeColor?.variants ?? product.variants).length} sizes available
               </span>
             </div>
 
@@ -312,14 +321,44 @@ export function MobileProductSheet({
               </div>
 
               <div className="mlg-m-swatch">
-                <i style={{ background: product.swatchHex }} />
-                <span>{product.colorName}</span>
+                {product.colors.length > 1 ? (
+                  <>
+                    <div
+                      className="mlg-m-swatches"
+                      role="radiogroup"
+                      aria-label="Choose a color"
+                    >
+                      {product.colors.map((color) => {
+                        const isSelected =
+                          color.colorId === activeColor?.colorId;
+                        return (
+                          <button
+                            key={color.colorId}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            aria-label={color.colorName}
+                            onClick={() => selectColor(color.colorId)}
+                            className={`mlg-m-swatch-btn ${isSelected ? "mlg-m-swatch-btn-on" : ""}`}
+                            style={{ backgroundColor: color.swatchHex }}
+                          />
+                        );
+                      })}
+                    </div>
+                    <span>{activeColor?.colorName}</span>
+                  </>
+                ) : (
+                  <>
+                    <i style={{ background: activeColor?.swatchHex ?? product.swatchHex }} />
+                    <span>{activeColor?.colorName ?? product.colorName}</span>
+                  </>
+                )}
               </div>
             </div>
 
             <p className="mlg-m-label">Choose a size</p>
             <div className="mlg-m-sizes" ref={sizesRef}>
-              {product.variants.map((variant) => (
+              {(activeColor?.variants ?? product.variants).map((variant) => (
                 <button
                   key={variant.sku}
                   type="button"

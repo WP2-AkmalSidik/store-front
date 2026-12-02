@@ -229,6 +229,27 @@
   color: var(--gold-deep);
 }
 
+.mlg-m-caption-swatches {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mlg-m-caption-swatch-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-rail), box-shadow 0.2s;
+}
+
+.mlg-m-caption-swatch-btn-on {
+  box-shadow: 0 0 0 2.5px var(--wall), 0 0 0 4.5px var(--gold-deep);
+}
+
 .mlg-m-rail-controls {
   margin-top: 14px;
   display: flex;
@@ -654,6 +675,27 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
+}
+
+.mlg-m-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mlg-m-swatch-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 2px #f7f5f0, 0 0 0 3px #d6d0c5;
+  transition: transform 0.2s var(--ease-rail), box-shadow 0.2s;
+}
+
+.mlg-m-swatch-btn-on {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 2.5px #f7f5f0, 0 0 0 4.5px var(--gold-deep);
 }
 
 .mlg-m-swatch i {

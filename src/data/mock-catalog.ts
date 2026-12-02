@@ -36,6 +36,30 @@ export const MOCK_CATALOG_DTOS: ApiProductDto[] = [
       side: { url: "/images/side-1.webp", width: 129, height: 544, body_width: 89 },
     },
     skus: buildSkus("MLG-HVY-ECR", ["XL"]),
+    color_options: [
+      {
+        color_id: "ecru",
+        color_label: "Ecru",
+        color_hex: "#e6e0d2",
+        media: {
+          front: { url: "/images/front-1.webp", width: 428, height: 537, body_width: 388 },
+          back: { url: "/images/back-1.webp", width: 428, height: 537, body_width: 388 },
+          side: { url: "/images/side-1.webp", width: 129, height: 544, body_width: 89 },
+        },
+        skus: buildSkus("MLG-HVY-ECR", ["XL"]),
+      },
+      {
+        color_id: "espresso",
+        color_label: "Espresso",
+        color_hex: "#564238",
+        media: {
+          front: { url: "/images/front-1-espresso.webp", width: 428, height: 537, body_width: 388 },
+          back: { url: "/images/back-1-espresso.webp", width: 426, height: 531, body_width: 386 },
+          side: { url: "/images/side-1-espresso.webp", width: 129, height: 544, body_width: 89 },
+        },
+        skus: buildSkus("MLG-HVY-ESP", ["XS"]),
+      },
+    ],
   },
   {
     id: "prod_02",

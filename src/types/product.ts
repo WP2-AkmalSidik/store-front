@@ -18,6 +18,19 @@ export interface ProductVariant {
   priceOverride?: number;
 }
 
+export interface ProductColorOption {
+  colorId: string;
+  colorName: string;
+  swatchHex: string;
+  images: {
+    front: ProductImageAsset;
+    back: ProductImageAsset;
+    side: ProductImageAsset;
+  };
+  variants: ProductVariant[];
+  hasAvailableStock: boolean;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -40,6 +53,7 @@ export interface Product {
     side: ProductImageAsset;
   };
   variants: ProductVariant[];
+  colors: ProductColorOption[];
   hasAvailableStock: boolean;
 }
 
@@ -55,6 +69,27 @@ export interface CatalogQueryParams {
   q?: string;
   page?: number;
   pageSize?: number;
+}
+
+export interface ApiMediaSetDto {
+  front: { url: string; width: number; height: number; body_width?: number };
+  back: { url: string; width: number; height: number; body_width?: number };
+  side: { url: string; width: number; height: number; body_width?: number };
+}
+
+export interface ApiSkuDto {
+  sku: string;
+  size: SizeCode;
+  stock_qty: number;
+  price_override?: number;
+}
+
+export interface ApiColorOptionDto {
+  color_id: string;
+  color_label: string;
+  color_hex: string;
+  media: ApiMediaSetDto;
+  skus: ApiSkuDto[];
 }
 
 /**
@@ -77,17 +112,9 @@ export interface ApiProductDto {
     fit: string;
     care: string;
   };
-  media: {
-    front: { url: string; width: number; height: number; body_width?: number };
-    back: { url: string; width: number; height: number; body_width?: number };
-    side: { url: string; width: number; height: number; body_width?: number };
-  };
-  skus: Array<{
-    sku: string;
-    size: SizeCode;
-    stock_qty: number;
-    price_override?: number;
-  }>;
+  media: ApiMediaSetDto;
+  skus: ApiSkuDto[];
+  color_options?: ApiColorOptionDto[];
 }
 
 export interface ApiCatalogResponseDto {

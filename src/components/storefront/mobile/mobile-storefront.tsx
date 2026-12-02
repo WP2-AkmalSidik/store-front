@@ -18,6 +18,17 @@ interface MobileStorefrontProps {
 export function MobileStorefront({ products }: MobileStorefrontProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [selectedColors, setSelectedColors] = useState<Record<string, string>>(
+    {},
+  );
+
+  const getProductColor = useCallback(
+    (product: Product) => {
+      const cid = selectedColors[product.id];
+      return product.colors.find((c) => c.colorId === cid) ?? product.colors[0];
+    },
+    [selectedColors],
+  );
 
   const stageRef = useRef<HTMLDivElement>(null);
   const hangerRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -235,6 +246,9 @@ export function MobileStorefront({ products }: MobileStorefrontProps) {
   };
 
   const activeProduct = products[activeIdx] ?? products[0];
+  const activeProductColor = activeProduct
+    ? getProductColor(activeProduct)
+    : null;
   const openProduct = openIdx !== null ? products[openIdx] ?? null : null;
 
   return (
@@ -250,70 +264,75 @@ export function MobileStorefront({ products }: MobileStorefrontProps) {
         <div className="mlg-m-rail-bar" aria-hidden="true" />
 
         <div className="mlg-m-rail-items">
-          {products.map((product, index) => (
-            <button
-              key={product.id}
-              ref={(el) => {
-                hangerRefs.current[index] = el;
-              }}
-              type="button"
-              className="mlg-m-hanger"
-              aria-label={
-                index === activeIdx
-                  ? `Inspect ${product.name}, $${product.price}`
-                  : `Center ${product.name}`
-              }
-              aria-current={index === activeIdx ? "true" : undefined}
-              onClick={() => handleHangerClick(index)}
-            >
-              <div
+          {products.map((product, index) => {
+            const pColor = getProductColor(product);
+            return (
+              <button
+                key={product.id}
                 ref={(el) => {
-                  swingRefs.current[index] = el;
+                  hangerRefs.current[index] = el;
                 }}
-                className="mlg-m-hanger-swing"
+                type="button"
+                className="mlg-m-hanger"
+                aria-label={
+                  index === activeIdx
+                    ? `Inspect ${product.name}, $${product.price}`
+                    : `Center ${product.name}`
+                }
+                aria-current={index === activeIdx ? "true" : undefined}
+                onClick={() => handleHangerClick(index)}
               >
-                <div className="mlg-m-hanger-hook" aria-hidden="true">
-                  <HookSvg width={34} height={42} />
-                </div>
-
-                <div className="mlg-m-garment-box">
-                  <Image
-                    className="mlg-m-garment-img"
-                    src={product.images.front.url}
-                    alt={product.name}
-                    width={product.images.front.width}
-                    height={product.images.front.height}
-                    sizes="260px"
-                    priority={index < 3}
-                  />
-                </div>
-
                 <div
                   ref={(el) => {
-                    tagRefs.current[index] = el;
+                    swingRefs.current[index] = el;
                   }}
-                  className="mlg-m-tag-wrap"
-                  aria-hidden="true"
+                  className="mlg-m-hanger-swing"
                 >
-                  <div className="mlg-m-tag-card">
-                    <i className="mlg-m-tag-eyelet" />
-                    <span className="mlg-m-tag-no">
-                      No. {pad(product.indexNumber)}
-                    </span>
-                    <span className="mlg-m-tag-price">
-                      <sup>$</sup>
-                      {product.price}
-                    </span>
-                    <span className="mlg-m-tag-meta">{product.colorName}</span>
+                  <div className="mlg-m-hanger-hook" aria-hidden="true">
+                    <HookSvg width={34} height={42} />
+                  </div>
+
+                  <div className="mlg-m-garment-box">
+                    <Image
+                      className="mlg-m-garment-img"
+                      src={pColor.images.front.url}
+                      alt={`${product.name} in ${pColor.colorName}`}
+                      width={pColor.images.front.width}
+                      height={pColor.images.front.height}
+                      sizes="260px"
+                      priority={index < 3}
+                    />
+                  </div>
+
+                  <div
+                    ref={(el) => {
+                      tagRefs.current[index] = el;
+                    }}
+                    className="mlg-m-tag-wrap"
+                    aria-hidden="true"
+                  >
+                    <div className="mlg-m-tag-card">
+                      <i className="mlg-m-tag-eyelet" />
+                      <span className="mlg-m-tag-no">
+                        No. {pad(product.indexNumber)}
+                      </span>
+                      <span className="mlg-m-tag-price">
+                        <sup>$</sup>
+                        {product.price}
+                      </span>
+                      <span className="mlg-m-tag-meta">
+                        {pColor.colorName}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {activeProduct && (
+      {activeProduct && activeProductColor && (
         <div className="mlg-m-caption-area">
           <div className="mlg-m-caption-meta">
             <span>
@@ -322,13 +341,42 @@ export function MobileStorefront({ products }: MobileStorefrontProps) {
             <span>·</span>
             <span
               className="mlg-m-caption-dot"
-              style={{ backgroundColor: activeProduct.swatchHex }}
+              style={{ backgroundColor: activeProductColor.swatchHex }}
             />
-            <span>{activeProduct.colorName}</span>
+            <span>{activeProductColor.colorName}</span>
           </div>
 
           <h1 className="mlg-m-caption-title">{activeProduct.name}</h1>
           <p className="mlg-m-caption-price">${activeProduct.price}</p>
+
+          {activeProduct.colors.length > 1 && (
+            <div
+              className="mlg-m-caption-swatches"
+              role="radiogroup"
+              aria-label="Choose color"
+            >
+              {activeProduct.colors.map((c) => {
+                const isOn = c.colorId === activeProductColor.colorId;
+                return (
+                  <button
+                    key={c.colorId}
+                    type="button"
+                    role="radio"
+                    aria-checked={isOn}
+                    aria-label={`Select ${c.colorName}`}
+                    onClick={() =>
+                      setSelectedColors((prev) => ({
+                        ...prev,
+                        [activeProduct.id]: c.colorId,
+                      }))
+                    }
+                    className={`mlg-m-caption-swatch-btn ${isOn ? "mlg-m-caption-swatch-btn-on" : ""}`}
+                    style={{ backgroundColor: c.swatchHex }}
+                  />
+                );
+              })}
+            </div>
+          )}
 
           <div className="mlg-m-rail-controls">
             <button
@@ -385,6 +433,13 @@ export function MobileStorefront({ products }: MobileStorefrontProps) {
           product={openProduct}
           activeIndex={openIdx}
           totalCount={products.length}
+          selectedColorId={selectedColors[openProduct.id]}
+          onColorChange={(colorId) =>
+            setSelectedColors((prev) => ({
+              ...prev,
+              [openProduct.id]: colorId,
+            }))
+          }
           onClose={() => setOpenIdx(null)}
           onPrev={() => {
             const next = (openIdx - 1 + products.length) % products.length;

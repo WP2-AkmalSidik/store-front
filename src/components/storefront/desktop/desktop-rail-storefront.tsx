@@ -111,16 +111,94 @@ export function DesktopRailStorefront({
   const captionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [hookSize, setHookSize] = useState({ w: 40, h: 50, left: -20, top: -47 });
+  const [selectedColors, setSelectedColors] = useState<Record<string, string>>({});
+  const selectedColorsRef = useRef<Record<string, string>>({});
+
+  const getProductColor = useCallback(
+    (product: Product) => {
+      const cid = selectedColors[product.id];
+      return product.colors.find((c) => c.colorId === cid) ?? product.colors[0];
+    },
+    [selectedColors],
+  );
+
+  const sizeDetail = useCallback(
+    (idx: number, overrideColorId?: string) => {
+      const p = products[idx];
+      if (!p || !dFrontRef.current || !dBackRef.current || !wireRef.current) return;
+      const cid = overrideColorId ?? selectedColorsRef.current[p.id];
+      const activeC = p.colors.find((c) => c.colorId === cid) ?? p.colors[0];
+      const fw = activeC.images.front.width;
+      const fh = activeC.images.front.height;
+      const H = Math.round(
+        Math.min(window.innerHeight * (window.innerWidth <= 860 ? 0.5 : 0.62), 620),
+      );
+      const r = H / (fh * K);
+      const frontW = (fw / fh) * H;
+      const backEl = dBackRef.current;
+      const backW = backEl.naturalWidth
+        ? (backEl.naturalWidth / backEl.naturalHeight) * H
+        : frontW;
+
+      dFrontRef.current.style.cssText = `height:${H}px;width:${frontW}px;left:${-frontW / 2}px`;
+      backEl.style.cssText = `height:${H}px;width:${backW}px;left:${-backW / 2}px`;
+      setHookSize({
+        w: 40 * r,
+        h: 50 * r,
+        left: -20 * r,
+        top: -47 * r,
+      });
+      wireRef.current.style.top = `calc(${-46 * r}px - 100vh)`;
+    },
+    [products],
+  );
 
   const openProduct = openIdx !== null ? products[openIdx] ?? null : null;
   const {
+    activeColor,
+    selectColor,
     selectedSize,
     selectSize,
     view,
     setView,
     addFeedback,
     addToBag,
-  } = useProductSelection(openProduct);
+  } = useProductSelection(openProduct, {
+    colorId: openProduct ? selectedColors[openProduct.id] : undefined,
+    onColorChange: (nextColorId) => {
+      if (!openProduct || openIdx === null) return;
+      selectedColorsRef.current = {
+        ...selectedColorsRef.current,
+        [openProduct.id]: nextColorId,
+      };
+      setSelectedColors((prev) => ({ ...prev, [openProduct.id]: nextColorId }));
+      const nextColor = openProduct.colors.find((c) => c.colorId === nextColorId);
+      const phys = physicsRef.current[openIdx];
+      if (nextColor && phys) {
+        phys.sideW = nextColor.images.side.bodyWidth * K;
+        phys.frontW = nextColor.images.front.bodyWidth * K;
+        phys.last = "";
+      }
+      requestAnimationFrame(() => sizeDetail(openIdx, nextColorId));
+    },
+  });
+
+  const handleRailColorSelect = (productIdx: number, colorId: string) => {
+    const product = products[productIdx];
+    if (!product) return;
+    selectedColorsRef.current = {
+      ...selectedColorsRef.current,
+      [product.id]: colorId,
+    };
+    setSelectedColors((prev) => ({ ...prev, [product.id]: colorId }));
+    const nextColor = product.colors.find((c) => c.colorId === colorId);
+    const phys = physicsRef.current[productIdx];
+    if (nextColor && phys) {
+      phys.sideW = nextColor.images.side.bodyWidth * K;
+      phys.frontW = nextColor.images.front.bodyWidth * K;
+      phys.last = "";
+    }
+  };
 
   const setActive = useCallback(
     (idx: number) => {
@@ -194,35 +272,6 @@ export function DesktopRailStorefront({
       `M0 36Q${ex / 2} ${Math.max(36, ey) + 12} ${ex} ${ey}`,
     );
   }, []);
-
-  const sizeDetail = useCallback(
-    (idx: number) => {
-      const p = products[idx];
-      if (!p || !dFrontRef.current || !dBackRef.current || !wireRef.current) return;
-      const fw = p.images.front.width;
-      const fh = p.images.front.height;
-      const H = Math.round(
-        Math.min(window.innerHeight * (window.innerWidth <= 860 ? 0.5 : 0.62), 620),
-      );
-      const r = H / (fh * K);
-      const frontW = (fw / fh) * H;
-      const backEl = dBackRef.current;
-      const backW = backEl.naturalWidth
-        ? (backEl.naturalWidth / backEl.naturalHeight) * H
-        : frontW;
-
-      dFrontRef.current.style.cssText = `height:${H}px;width:${frontW}px;left:${-frontW / 2}px`;
-      backEl.style.cssText = `height:${H}px;width:${backW}px;left:${-backW / 2}px`;
-      setHookSize({
-        w: 40 * r,
-        h: 50 * r,
-        left: -20 * r,
-        top: -47 * r,
-      });
-      wireRef.current.style.top = `calc(${-46 * r}px - 100vh)`;
-    },
-    [products],
-  );
 
   // Initialize physics, resize scaling, decode images, and start rAF loop
   useEffect(() => {
@@ -636,10 +685,11 @@ export function DesktopRailStorefront({
 
             <div className="mlg-items">
               {products.map((p, i) => {
-                const fw = p.images.front.width;
-                const fh = p.images.front.height;
-                const sw = p.images.side.width;
-                const sh = p.images.side.height;
+                const pColor = getProductColor(p);
+                const fw = pColor.images.front.width;
+                const fh = pColor.images.front.height;
+                const sw = pColor.images.side.width;
+                const sh = pColor.images.side.height;
 
                 return (
                   <button
@@ -689,7 +739,7 @@ export function DesktopRailStorefront({
                           ref={(el) => {
                             if (domRefs.current[i]) domRefs.current[i].side = el;
                           }}
-                          src={p.images.side.url}
+                          src={pColor.images.side.url}
                           alt=""
                           width={sw * K}
                           height={sh * K}
@@ -699,8 +749,8 @@ export function DesktopRailStorefront({
                           ref={(el) => {
                             if (domRefs.current[i]) domRefs.current[i].front = el;
                           }}
-                          src={p.images.front.url}
-                          alt={p.name}
+                          src={pColor.images.front.url}
+                          alt={`${p.name} in ${pColor.colorName}`}
                           width={fw * K}
                           height={fh * K}
                           style={{ left: `${(-fw * K) / 2}px` }}
@@ -731,7 +781,9 @@ export function DesktopRailStorefront({
                             <sup>$</sup>
                             {p.price}
                           </span>
-                          <span className="mlg-card-meta">{p.colorName}</span>
+                          <span className="mlg-card-meta">
+                            {pColor.colorName}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -746,6 +798,26 @@ export function DesktopRailStorefront({
           <div className={`mlg-caption ${captionSwap ? "mlg-caption-swap" : ""}`}>
             <span>{captionProduct.name}</span>
             <span className="mlg-cap-price">${captionProduct.price}</span>
+            {captionProduct.colors.length > 1 && (
+              <div className="mlg-cap-swatches" role="group" aria-label="Color options">
+                {captionProduct.colors.map((c) => {
+                  const activeC = getProductColor(captionProduct);
+                  const isOn = c.colorId === activeC.colorId;
+                  return (
+                    <button
+                      key={c.colorId}
+                      type="button"
+                      title={c.colorName}
+                      aria-label={`Select ${c.colorName}`}
+                      aria-pressed={isOn}
+                      onClick={() => handleRailColorSelect(captionIdx, c.colorId)}
+                      className={`mlg-cap-swatch-btn ${isOn ? "mlg-cap-swatch-btn-on" : ""}`}
+                      style={{ backgroundColor: c.swatchHex }}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
         <p className="mlg-hint">
@@ -812,29 +884,62 @@ export function DesktopRailStorefront({
                     </button>
                   </div>
                   <div className="mlg-swatch">
-                    <i style={{ background: openProduct.swatchHex }} />
-                    <span>{openProduct.colorName}</span>
+                    {openProduct.colors.length > 1 ? (
+                      <>
+                        <div
+                          className="mlg-swatches"
+                          role="radiogroup"
+                          aria-label="Choose a color"
+                        >
+                          {openProduct.colors.map((color) => {
+                            const isSelected =
+                              color.colorId === activeColor?.colorId;
+                            return (
+                              <button
+                                key={color.colorId}
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                aria-label={color.colorName}
+                                title={color.colorName}
+                                onClick={() => selectColor(color.colorId)}
+                                className={`mlg-swatch-btn ${isSelected ? "mlg-swatch-btn-on" : ""}`}
+                                style={{ backgroundColor: color.swatchHex }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <span>{activeColor?.colorName}</span>
+                      </>
+                    ) : (
+                      <>
+                        <i style={{ background: activeColor?.swatchHex }} />
+                        <span>{activeColor?.colorName}</span>
+                      </>
+                    )}
                   </div>
                 </div>
 
                 <p className="mlg-cl-label">Choose a size</p>
                 <div className="mlg-sizes" ref={sizesRef}>
-                  {openProduct.variants.map((variant) => (
-                    <button
-                      key={variant.sku}
-                      type="button"
-                      disabled={!variant.isAvailable}
-                      aria-label={
-                        variant.isAvailable
-                          ? variant.size
-                          : `${variant.size}, sold out`
-                      }
-                      className={`mlg-size ${selectedSize === variant.size ? "mlg-size-on" : ""}`}
-                      onClick={() => selectSize(variant.size)}
-                    >
-                      {variant.size}
-                    </button>
-                  ))}
+                  {(activeColor?.variants ?? openProduct.variants).map(
+                    (variant) => (
+                      <button
+                        key={variant.sku}
+                        type="button"
+                        disabled={!variant.isAvailable}
+                        aria-label={
+                          variant.isAvailable
+                            ? variant.size
+                            : `${variant.size}, sold out`
+                        }
+                        className={`mlg-size ${selectedSize === variant.size ? "mlg-size-on" : ""}`}
+                        onClick={() => selectSize(variant.size)}
+                      >
+                        {variant.size}
+                      </button>
+                    ),
+                  )}
                 </div>
 
                 <dl className="mlg-specs">
@@ -923,13 +1028,13 @@ export function DesktopRailStorefront({
               <img
                 ref={dFrontRef}
                 className="mlg-d-front"
-                src={openProduct?.images.front.url}
-                alt={openProduct?.name ?? ""}
+                src={activeColor?.images.front.url}
+                alt={openProduct ? `${openProduct.name} in ${activeColor?.colorName ?? ""}` : ""}
               />
               <img
                 ref={dBackRef}
                 className="mlg-d-back"
-                src={openProduct?.images.back.url}
+                src={activeColor?.images.back.url}
                 alt={openProduct ? `${openProduct.name} back view` : ""}
                 onLoad={() => {
                   if (openRef.current !== null) sizeDetail(openRef.current);
