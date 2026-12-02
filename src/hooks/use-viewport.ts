@@ -1,24 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-const MOBILE_BREAKPOINT_PX = 860;
+const MOBILE_MEDIA_QUERY = "(max-width: 860px)";
 
 export type ViewportMode = "desktop" | "mobile";
 
+function subscribeViewport(onStoreChange: () => void): () => void {
+  const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
+function getViewportSnapshot(): ViewportMode {
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches ? "mobile" : "desktop";
+}
+
+function getServerViewportSnapshot(): ViewportMode | null {
+  return null;
+}
+
 /**
  * Shared viewport hook for separating Desktop Rail vs Mobile Storefront layouts.
+ * Returns `null` on SSR so neither bundle is prematurely loaded on the wrong device.
  */
-export function useViewportMode(): ViewportMode {
-  const [mode, setMode] = useState<ViewportMode>("desktop");
-
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT_PX}px)`);
-    const sync = () => setMode(mq.matches ? "mobile" : "desktop");
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  return mode;
+export function useViewportMode(): ViewportMode | null {
+  return useSyncExternalStore(
+    subscribeViewport,
+    getViewportSnapshot,
+    getServerViewportSnapshot,
+  );
 }
