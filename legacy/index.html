@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- © 2026 @coding.stella. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wardrobe Rail | Officially created by @coding.stella</title>
+  <meta name="author" content="@coding.stella" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section class="rack-section">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage" id="stage">
+        <div class="rail"><span class="bracket left"></span><span class="bracket right"></span></div>
+        <div class="items" id="items"></div>
+      </div>
+    </div>
+
+    <div class="caption" id="caption">
+      <span id="capName"></span>
+      <span class="cap-price" id="capPrice"></span>
+    </div>
+    <p class="hint">Hover a piece to turn it around · Click to take it down</p>
+    <p class="credit">© 2026 @coding.stella · All rights reserved</p>
+  </section>
+
+  <section class="detail" id="detail" aria-hidden="true">
+    <button class="close" id="close" type="button" aria-label="Back to the rail">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="d-info">
+      <div class="card-label" id="dCard">
+        <div class="cl-head">
+          <span>No. <b id="dIdx"></b> / <span id="dCount"></span></span>
+          <span class="cl-price" id="dPrice"></span>
+        </div>
+
+        <h2 class="cl-title" id="dName"></h2>
+        <p class="cl-desc" id="dDesc"></p>
+
+        <div class="cl-row">
+          <div class="seg" id="seg" data-v="front" role="tablist">
+            <button type="button" class="seg-btn on" data-view="front" role="tab" aria-selected="true">Front</button>
+            <button type="button" class="seg-btn" data-view="back" role="tab" aria-selected="false">Back</button>
+          </div>
+          <div class="swatch"><i id="dSwatch"></i><span id="dColour"></span></div>
+        </div>
+
+        <p class="cl-label">Choose a size</p>
+        <div class="sizes" id="dSizes"></div>
+
+        <dl class="specs" id="dSpecs"></dl>
+
+        <button class="add" id="add" type="button">
+          <span id="addText">Add to bag</span>
+          <span class="add-end">
+            <span id="dAddPrice"></span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="pager">
+        <button type="button" id="prev" aria-label="Previous piece">&larr;</button>
+        <span id="pagerText"></span>
+        <button type="button" id="next" aria-label="Next piece">&rarr;</button>
+      </div>
+    </div>
+
+    <div class="d-stage">
+      <span class="d-num" id="dNum" aria-hidden="true"></span>
+      <div class="d-hang" id="dHang">
+        <div class="wire" id="wire"></div>
+        <div class="d-hook" id="dHook"></div>
+        <div class="d-imgs" id="dImgs">
+          <img class="d-front" id="dFront" alt="" />
+          <img class="d-back" id="dBack" alt="" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
